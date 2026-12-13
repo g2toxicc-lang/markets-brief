@@ -1,0 +1,33 @@
+name: Build dashboard
+
+on:
+  schedule:
+    # 6, 8, 10am, 12, 2, 4, 6, 9pm US Eastern (UTC-5)
+    - cron: "0 11,13,15,17,19,21,23,2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: python build.py
+      - name: Commit updated page and archive
+        run: |
+          git config user.name "markets-brief-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html archive.json
+          git diff --cached --quiet || git commit -m "Update dashboard $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push

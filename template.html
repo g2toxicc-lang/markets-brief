@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="1200">
+<title>Markets Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #dfe9f6; --panel: #f4f8fd; --ink: #1e293b; --ink2: #3b4658; --muted: #64748b; --faint: #8b97a8;
+    --line: #dbe4f0; --hover: #e8f0fa; --head: #445064; --accent: #4f46e5; --visited: #9aa3b2;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --shadow: 0 1px 2px rgba(30,64,120,.05), 0 6px 18px rgba(30,64,120,.07);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 13.5px/1.45 var(--sans); -webkit-font-smoothing: antialiased;
+         background: radial-gradient(1200px 520px at 8% -10%, #cfe0f5 0%, transparent 60%),
+                     radial-gradient(900px 420px at 95% -5%, #d6ecfa 0%, transparent 55%),
+                     linear-gradient(180deg, #e3ecf8 0%, var(--bg) 100%);
+         background-attachment: fixed; min-height: 100vh; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+
+  /* header + category bar */
+  header { position: sticky; top: 0; z-index: 5; backdrop-filter: saturate(180%) blur(14px);
+           background: rgba(222,233,246,.82); border-bottom: 1px solid rgba(30,64,120,.10); }
+  .bar { max-width: 1440px; margin: 0 auto; padding: 12px 28px 8px; display: flex; gap: 18px; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 20px/1 var(--display); letter-spacing: -.01em; }
+  .mark { width: 26px; height: 26px; border-radius: 8px; background: conic-gradient(from 210deg, #4f46e5, #06b6d4, #22c55e, #f59e0b, #ec4899, #4f46e5);
+          box-shadow: inset 0 0 0 5px rgba(255,255,255,.55); }
+  .date { color: var(--muted); font-size: 12.5px; }
+  .spacer { flex: 1; }
+  input[type=search] { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px;
+          padding: 8px 12px; width: 240px; font: 13px var(--sans); outline: none; }
+  input[type=search]:focus { border-color: #c7d2fe; box-shadow: 0 0 0 3px #e0e7ff; }
+  .btn { background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 14px; font: 600 12.5px var(--sans); white-space: nowrap; }
+  .btn:hover { background: var(--accent); }
+  .cats-wrap { max-width: 1440px; margin: 0 auto; padding: 4px 28px 10px; display: flex; gap: 12px; align-items: center; }
+  .cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .cat { display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 6px 13px; border-radius: 999px;
+         font: 600 12.5px var(--sans); color: var(--ink2); background: var(--panel); border: 1px solid var(--line); }
+  .cat i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .cat:hover { border-color: var(--c); color: var(--c); }
+  .cat.on { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 4px 12px -4px var(--c); }
+  .cat.on i { background: #fff; }
+  .chips { display: flex; gap: 3px; background: #d3dfee; padding: 3px; border-radius: 10px; flex: none; }
+  .chip { border: 0; background: transparent; border-radius: 8px; padding: 4px 10px; font: 600 11.5px var(--sans); color: var(--muted); cursor: pointer; }
+  .chip.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.1); }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 20px 28px 48px; }
+  .label { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .row-head { display: flex; align-items: center; gap: 12px; margin: 26px 0 10px; }
+  .row-head .line { flex: 1; height: 1px; background: var(--line); }
+  .row-head a { font: 600 12px var(--sans); color: var(--accent); }
+  .panel { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid rgba(15,23,42,.04); }
+
+  /* images */
+  .img { background: linear-gradient(135deg, var(--c, #6366f1), var(--c3, #06b6d4)); background-size: cover; background-position: center;
+         position: relative; overflow: hidden; }
+  .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img .ph { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.9);
+             font: 700 22px var(--display); letter-spacing: -.01em; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; }
+  .hero-main { display: block; border-radius: 18px; overflow: hidden; position: relative; min-height: 380px; box-shadow: var(--shadow); }
+  .hero-main .img { position: absolute; inset: 0; }
+  .hero-main.noimg { min-height: 300px; }
+  .hero-main.noimg .ph { display: none; }
+  .hero-main.noimg .img::after { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(600px 300px at 85% 10%, rgba(255,255,255,.35), transparent 60%),
+                repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 2px, transparent 2px 22px); }
+  .hero-main .img img { transition: transform .6s ease; }
+  .hero-main:hover .img img { transform: scale(1.03); }
+  .hero-main .over { position: absolute; inset: auto 0 0 0; padding: 70px 28px 24px; color: #fff;
+                     background: linear-gradient(to top, rgba(2,6,23,.88), rgba(2,6,23,.55) 55%, transparent); }
+  .kicker { display: inline-block; font: 700 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase;
+            background: rgba(255,255,255,.2); backdrop-filter: blur(6px); padding: 4px 9px; border-radius: 999px; margin-bottom: 10px; }
+  .hero-main h2 { font: 700 30px/1.15 var(--display); margin: 0; letter-spacing: -.01em; }
+  .hero-main p { margin: 10px 0 0; font-size: 14px; color: rgba(255,255,255,.85); max-width: 760px;
+                 display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .side { padding: 6px 16px; display: flex; flex-direction: column; }
+  .side li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; padding: 11px 0; }
+  .thumb { width: 72px; height: 72px; border-radius: 10px; }
+  .thumb .ph { font-size: 14px; }
+  .side a.t { font-size: 14px; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* picture row */
+  .pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .pic { overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+  .pic:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px rgba(15,23,42,.25); }
+  .pic .img { aspect-ratio: 16 / 10; }
+  .pic .body { padding: 11px 14px 13px; }
+  .pic a.t { font-size: 14px; line-height: 1.33; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  a.t { font-weight: 600; color: var(--head); }
+  a.t:hover { color: var(--accent); }
+  a.t.seen { color: var(--faint); font-weight: 500; }
+  .one { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.35; }
+  .two { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.35; }
+  .meta { margin-top: 3px; font-size: 11px; color: var(--faint); display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .src { font-weight: 700; color: var(--muted); }
+  .src.WSJ { color: #0f172a; } .src.NYT { color: #92400e; } .src.Bloomberg { color: #7c3aed; }
+  .tag { font: 700 9px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: #c2410c; background: #ffedd5;
+         border-radius: 4px; padding: 1px 5px; }
+
+  /* section cards */
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .card::before { content: ""; height: 3px; background: linear-gradient(90deg, var(--c), var(--c3)); }
+  .card-h { display: flex; align-items: center; gap: 9px; padding: 12px 16px 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--c2); flex: none; }
+  .card-h h3 { margin: 0; font: 700 14.5px var(--sans); letter-spacing: -.01em; }
+  .card-h a { margin-left: auto; font: 600 11.5px var(--sans); color: var(--c); background: var(--c2); padding: 3px 9px; border-radius: 999px; }
+  .card ul { padding: 0 16px 6px; flex: 1; }
+  .card li { padding: 8px 0; }
+  .card li.feat { display: grid; grid-template-columns: 1fr 88px; gap: 12px; align-items: center; }
+  .card li.feat .thumb { width: 88px; height: 60px; border-radius: 8px; }
+
+  /* firms */
+  .firms { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .firm { padding: 12px 14px 6px; }
+  .firm-h { display: flex; align-items: center; gap: 9px; margin-bottom: 2px; }
+  .badge { min-width: 28px; height: 28px; padding: 0 5px; border-radius: 8px; display: grid; place-items: center; color: #fff;
+           font: 800 9.5px var(--sans); background: var(--c); flex: none; }
+  .firm-h h3 { margin: 0; font: 700 13.5px var(--sans); }
+  .firm-h a { margin-left: auto; font: 600 11.5px var(--sans); color: var(--accent); }
+  .firm li { padding: 7px 0; }
+
+  /* firm logos */
+  .logo { display: grid; place-items: center; background: #fff; border-radius: 14px; overflow: hidden; flex: none;
+          box-shadow: 0 0 0 1px var(--line); }
+  .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .logo b { font: 800 13px var(--sans); color: var(--c); }
+  .logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .logo-tile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 12px 18px;
+               transition: transform .2s, box-shadow .2s; position: relative; overflow: hidden; }
+  .logo-tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c), var(--c3)); }
+  .logo-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -12px var(--c); }
+  .logo-lg { width: 84px; height: 84px; border-radius: 20px; padding: 8px; }
+  .ln { margin-top: 12px; font: 700 14px var(--sans); }
+  .lc { margin-top: 2px; font-size: 11.5px; color: var(--c); font-weight: 600; }
+  .picks { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .pick { display: flex; align-items: center; gap: 9px; padding: 7px 14px 7px 7px; font: 700 13px var(--sans); border: 2px solid transparent; }
+  .pick:hover { border-color: var(--c2); }
+  .pick.on { border-color: var(--c); color: var(--c); }
+  .logo-sm { width: 32px; height: 32px; border-radius: 9px; padding: 2px; }
+  .logo-sm.all { background: var(--ink); color: #fff; font: 800 10.5px var(--sans); box-shadow: none; }
+  .alist li.srow { grid-template-columns: 40px 1fr auto; }
+  .logo-row { width: 40px; height: 40px; border-radius: 10px; padding: 3px; align-self: start; }
+  a.theme { text-decoration: none; }
+
+  /* category view */
+  .cat-head { display: flex; align-items: flex-end; gap: 16px; margin: 4px 0 16px; }
+  .cat-head h1 { margin: 0; font: 700 32px var(--display); letter-spacing: -.01em; }
+  .cat-head .blurb { color: var(--muted); font-size: 13px; padding-bottom: 6px; }
+  .cat-head .btn { margin-left: auto; background: var(--c); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; padding: 6px 20px; }
+  .cols li { padding: 10px 0; }
+  .cols li:nth-child(2) { border-top: 0; }
+
+  .empty { color: var(--faint); font-style: italic; padding: 10px 0; }
+  footer { color: var(--faint); font-size: 11.5px; margin-top: 28px; text-align: center; }
+  .stale { color: #ea580c; font-weight: 600; }
+
+  /* archive view */
+  .arch { display: grid; grid-template-columns: 250px 1fr; gap: 24px; align-items: start; }
+  aside { position: sticky; top: 120px; max-height: calc(100vh - 140px); overflow-y: auto; padding: 6px 16px 16px; }
+  aside h4 { font: 700 10.5px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+             margin: 16px 0 6px; display: flex; justify-content: space-between; }
+  aside h4 button { background: none; border: 0; color: var(--accent); font: 600 11px var(--sans); text-transform: none;
+             letter-spacing: 0; cursor: pointer; padding: 0; }
+  .sub-h { font-size: 11px; color: var(--faint); margin: 8px 0 2px; }
+  .opt { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; cursor: pointer; }
+  .opt input { margin: 0; accent-color: var(--accent); }
+  .opt .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .opt .n { margin-left: auto; color: var(--faint); font-size: 11.5px; }
+  .arch-main { padding: 22px 28px 12px; }
+  .back { font: 600 12.5px var(--sans); color: var(--accent); }
+  .arch-title { font: 700 30px var(--display); margin: 6px 0 2px; letter-spacing: -.01em; }
+  .arch-sub { color: var(--muted); font-size: 12.5px; }
+  .arch-main > .day:first-child { margin-top: 0; }
+  .day { font: 700 10.5px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 22px 0 2px; }
+  .alist li { padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  .alist .thumb { width: 120px; height: 76px; border-radius: 10px; }
+  .alist a.t { font-size: 15.5px; line-height: 1.35; }
+  .alist .d { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .theme { font: 600 10.5px var(--sans); color: var(--c); background: var(--c2); border: 0; border-radius: 999px; padding: 1px 8px; cursor: pointer; }
+  @media (max-width: 1100px) { .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid, .firms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { grid-template-columns: 1fr; }
+    .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .grid, .firms, .pics, .cols { grid-template-columns: 1fr; } .arch { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; } .date { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#"><span class="mark"></span>Markets Brief</a>
+    <div class="date" id="date"></div>
+    <div class="spacer"></div>
+    <input type="search" id="q" placeholder="Search headlines   /">
+    <a class="btn" href="#all" id="allbtn">All articles</a>
+  </div>
+  <div class="cats-wrap"><nav class="cats" id="cats"></nav><div class="chips" id="chips"></div></div>
+</header>
+<main id="main"></main>
+<script>
+const DATA = /*__DATA__*/null;
+const SEEN_KEY = "mb_seen";
+const seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"));
+const THEMES = Object.fromEntries(DATA.themes.map(t => [t.id, t]));
+const SECTIONS = DATA.themes.filter(t => t.kind === "section");
+const FIRMS = DATA.themes.filter(t => t.kind === "firm");
+const SIDE = 4, PICS = 4;
+
+// [main, soft background, gradient end]
+const COLORS = {
+  overview: ["#4f46e5", "#eef2ff", "#06b6d4"], street: ["#0f172a", "#eef1f7", "#475569"],
+  public: ["#2563eb", "#eff4ff", "#06b6d4"], private: ["#7c3aed", "#f4efff", "#c026d3"],
+  alts: ["#0891b2", "#e9f9fc", "#10b981"], pe: ["#db2777", "#fdf0f6", "#f97316"],
+  credit: ["#ea580c", "#fff3ea", "#eab308"], re: ["#16a34a", "#ecfbf1", "#84cc16"],
+  bofa: ["#dc2626", "#fef2f2", "#f97316"], ms: ["#1e3a8a", "#eff4ff", "#3b82f6"], gs: ["#5b8bd6", "#eff6ff", "#93c5fd"],
+  jpm: ["#78350f", "#fdf6ec", "#b45309"], bx: ["#111827", "#f1f5f9", "#4b5563"], blk: ["#0f766e", "#ecfdf5", "#14b8a6"],
+};
+const cvars = id => { const [c, c2 = "#eef2ff", c3 = c] = COLORS[id] || COLORS.overview; return `--c:${c};--c2:${c2};--c3:${c3}`; };
+const LOGO = {bofa: "bofa.png", ms: "ms.jpg", gs: "gs.png", jpm: "jpm.jpg", bx: "bx.png", blk: "blk.png"};
+const CATS = [["overview", "Overview"], ...SECTIONS.map(t => [t.id, t.name]), ["street", "The Street"]];
+
+let srcFilter = "All", text = "";
+const af = { themes: new Set(), srcs: new Set(), range: "all", pr: false };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ago(ts) {
+  if (!ts) return "";
+  const m = Math.round((Date.now() - new Date(ts)) / 60000);
+  if (m < 60) return `${Math.max(m,1)}m`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h}h`;
+  return new Date(ts).toLocaleDateString(undefined, {month: "short", day: "numeric"});
+}
+const textHit = i => !text || (i.t + " " + i.s + " " + (i.d||"")).toLowerCase().includes(text);
+const keepHome = i => (srcFilter === "All" || i.s === srcFilter) && textHit(i);
+const link = (i, cls = "") => `<a class="t ${cls}${seen.has(i.u) ? " seen" : ""}" href="${esc(i.u)}" target="_blank" rel="noopener" title="${esc(i.t)}">${esc(i.t)}</a>`;
+const meta = (i, extra = "") => `<div class="meta"><span class="src ${esc(i.s)}">${esc(i.s)}</span><span>${ago(i.ts)}</span>${i.pr ? '<span class="tag">Release</span>' : ""}${extra}</div>`;
+const themeOf = i => (i.th && i.th[0]) || "overview";
+// image box; falls back to a colored tile with the outlet's name
+const img = (i, cls = "") => `<div class="img ${cls}" style="${cvars(themeOf(i))}">${i.im
+  ? `<img src="${esc(i.im)}" alt="" loading="lazy" onerror="this.remove()">` : `<div class="ph">${esc(abbr(i.s))}</div>`}</div>`;
+const EMPTY = `<div class="empty">Nothing matching right now.</div>`;
+const ABBR = {Bloomberg: "BBG", Reuters: "Reuters", CNBC: "CNBC", Axios: "Axios", Semafor: "Semafor", Fortune: "Fortune"};
+function abbr(s) {
+  if (ABBR[s] || s.length <= 5) return ABBR[s] || s;
+  const w = s.replace(/^The /, "").split(/[\s&]+/).filter(Boolean);
+  return w.length > 1 ? w.map(x => x[0]).join("").slice(0, 3).toUpperCase() : s.slice(0, 3).toUpperCase();
+}
+
+// Every story we know about (top stories + archive), newest first, one per URL
+function pool() {
+  const seenU = new Set(), out = [];
+  for (const i of [...DATA.top, ...DATA.articles].sort((a, b) => new Date(b.ts) - new Date(a.ts)))
+    if (!seenU.has(i.u)) { seenU.add(i.u); out.push(i); }
+  return out.filter(keepHome);
+}
+const inTheme = id => DATA.articles.filter(a => a.th.includes(id));
+
+// ---------------------------------------------------------------- shared blocks
+function heroBlock(items, label) {
+  const lead = items.find(i => i.im) || items[0];
+  if (!lead) return `<div class="panel" style="padding:16px">${EMPTY}</div>`;
+  const side = items.filter(i => i !== lead).slice(0, SIDE);
+  return {lead, side, html: `<div class="hero">
+    <a class="hero-main${lead.im ? "" : " noimg"}" href="${esc(lead.u)}" target="_blank" rel="noopener" data-u="${esc(lead.u)}">${img(lead)}
+      <div class="over"><span class="kicker">${esc(label)} · ${esc(lead.s)} · ${ago(lead.ts)}</span><h2>${esc(lead.t)}</h2>${lead.d ? `<p>${esc(lead.d)}</p>` : ""}</div></a>
+    <ul class="panel side">${side.map(i => `<li>${img(i, "thumb")}<div>${link(i)}${meta(i)}</div></li>`).join("")}</ul></div>`};
+}
+const picCards = items => `<div class="pics" style="grid-template-columns:repeat(${Math.max(items.length, 2)},minmax(0,1fr))">${items.map(i => `<article class="panel pic">${img(i)}
+    <div class="body">${link(i)}${meta(i)}</div></article>`).join("")}</div>`;
+
+// ---------------------------------------------------------------- overview
+function renderOverview() {
+  const top = DATA.top.filter(keepHome);
+  const hero = heroBlock(top.length ? top : pool(), "Top story");
+  if (typeof hero === "string") return hero;
+  const used = new Set([hero.lead.u, ...hero.side.map(i => i.u)]);
+  const pics = pool().filter(i => i.im && !used.has(i.u)).slice(0, PICS);
+  let h = hero.html;
+  if (pics.length >= 2) h += `<div class="row-head"><span class="label">In pictures</span><span class="line"></span></div>${picCards(pics)}`;
+  h += `<div class="row-head"><span class="label">From the Street</span><span class="line"></span><a href="#c/street">All firms →</a></div>
+        <div class="logos">${FIRMS.map(t => `<a class="panel logo-tile" style="${cvars(t.id)}" href="#c/street/${t.id}">
+          ${logo(t, "logo-lg")}<div class="ln">${esc(t.name)}</div><div class="lc">${inTheme(t.id).length} articles this week</div></a>`).join("")}</div>`;
+  return h + footer();
+}
+
+// ---------------------------------------------------------------- The Street (all firms)
+const logo = (t, cls) => `<span class="logo ${cls}" style="${cvars(t.id)}"><img src="logos/${LOGO[t.id]}" alt="${esc(t.short)}"
+  onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(t.short)}'}))"></span>`;
+function renderStreet(sel) {
+  const firm = THEMES[sel] && THEMES[sel].kind === "firm" ? THEMES[sel] : null;
+  const ids = firm ? [firm.id] : FIRMS.map(t => t.id);
+  const items = DATA.articles.filter(a => a.th.some(x => ids.includes(x))).filter(keepHome);
+  const pick = (t, on) => `<a class="panel pick${on ? " on" : ""}" style="${cvars(t.id)}" href="#c/street${t.id === "street" ? "" : "/" + t.id}">
+     ${t.id === "street" ? `<span class="logo logo-sm all">All</span>` : logo(t, "logo-sm")}<span>${esc(t.short || t.name)}</span></a>`;
+  let h = `<div class="cat-head" style="${cvars(firm ? firm.id : "street")}"><h1>${firm ? esc(firm.name) : "The Street"}</h1>
+      <div class="blurb">Executive commentary, research calls & press releases</div>
+      <a class="btn" href="#all${firm ? "/" + firm.id : ""}">Filter in archive →</a></div>
+    <div class="picks">${pick({id: "street", name: "All firms"}, !firm)}${FIRMS.map(t => pick(t, firm && t.id === firm.id)).join("")}</div>`;
+  let body = "", day = "";
+  for (const a of items) {
+    const d = new Date(a.ts).toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"});
+    if (d !== day) { body += `${day ? "</ul>" : ""}<div class="day">${d}</div><ul class="alist">`; day = d; }
+    const fs = a.th.filter(x => FIRMS.some(f => f.id === x)).map(x => THEMES[x]);
+    const tags = fs.map(t => `<a class="theme" style="${cvars(t.id)}" href="#c/street/${t.id}">${esc(t.name)}</a>`).join("");
+    body += `<li class="srow">${logo(fs[0], "logo-row")}<div>${link(a)}${a.d ? `<div class="d">${esc(a.d)}</div>` : ""}${meta(a, tags)}</div>${a.im ? img(a, "thumb") : "<span></span>"}</li>`;
+  }
+  if (day) body += "</ul>";
+  return h + `<div class="panel arch-main">${body || EMPTY}</div>` + footer();
+}
+
+// ---------------------------------------------------------------- single category
+function renderCategory(id) {
+  if (id.startsWith("street")) return renderStreet(id.split("/")[1]);
+  const t = THEMES[id];
+  const items = inTheme(id).filter(keepHome);
+  let h = `<div class="cat-head" style="${cvars(id)}"><h1>${esc(t.name)}</h1><div class="blurb">${esc(t.blurb)}</div>
+           <a class="btn" href="#all/${id}">See all ${inTheme(id).length} →</a></div>`;
+  const hero = heroBlock(items, t.name);
+  if (typeof hero === "string") return h + hero;
+  const used = new Set([hero.lead.u, ...hero.side.map(i => i.u)]);
+  let pics = items.filter(i => i.im && !used.has(i.u)).slice(0, PICS);
+  if (pics.length < 2) pics = [];
+  pics.forEach(i => used.add(i.u));
+  const rest = items.filter(i => !used.has(i.u)).slice(0, 12);
+  h += hero.html;
+  if (pics.length) h += `<div class="row-head"><span class="label">In pictures</span><span class="line"></span></div>${picCards(pics)}`;
+  if (rest.length) h += `<div class="row-head"><span class="label">More ${esc(t.name.toLowerCase())}</span><span class="line"></span><a href="#all/${id}">See all →</a></div>
+      <ul class="panel cols">${rest.map(i => `<li>${link(i, "one")}${meta(i)}</li>`).join("")}</ul>`;
+  return h + footer();
+}
+const footer = () => `<footer>Built ${new Date(DATA.generated).toLocaleString()} · Your subscriptions: WSJ, NYT, Bloomberg · plus free outlets (CNBC, Axios, AP, Bisnow, Hedgeweek, PE Wire and others) and press releases
+  ${DATA.errors.length ? ` · ${DATA.errors.length} feed(s) failed this run` : ""}</footer>`;
+
+// ---------------------------------------------------------------- archive ("See all")
+const RANGES = [["all", `Past ${DATA.archiveDays} days`], ["24", "Last 24 hours"], ["48", "Last 2 days"], ["72", "Last 3 days"]];
+function archFilter(skip) {
+  const cutoff = af.range === "all" ? 0 : Date.now() - af.range * 3.6e6;
+  return DATA.articles.filter(a =>
+    (skip === "themes" || !af.themes.size || a.th.some(id => af.themes.has(id))) &&
+    (skip === "srcs" || !af.srcs.size || af.srcs.has(a.s)) &&
+    (!cutoff || new Date(a.ts) >= cutoff) && (!af.pr || a.pr) && textHit(a));
+}
+function counts(list, key) {
+  const c = {};
+  for (const a of list) for (const v of (key === "th" ? a.th : [a.s])) c[v] = (c[v] || 0) + 1;
+  return c;
+}
+function optList(group, items, set, swatch) {
+  return items.map(([v, label, n]) => `<label class="opt" style="${swatch ? cvars(v) : ""}"><input type="checkbox" data-group="${group}" value="${esc(v)}"
+    ${set.has(v) ? "checked" : ""}>${swatch ? '<span class="sw"></span>' : ""}${esc(label)}<span class="n">${n || 0}</span></label>`).join("");
+}
+function renderArchive() {
+  const tc = counts(archFilter("themes"), "th");
+  const sc = counts(archFilter("srcs"), "s");
+  const big = s => ["WSJ", "NYT", "Bloomberg"].includes(s);
+  const srcs = Object.keys(counts(DATA.articles, "s")).filter(s => sc[s] || af.srcs.has(s))
+    .sort((a, b) => big(b) - big(a) || (sc[b] || 0) - (sc[a] || 0) || a.localeCompare(b));
+  const list = archFilter();
+  const title = af.themes.size === 1 ? THEMES[[...af.themes][0]].name : af.themes.size ? `${af.themes.size} themes` : "All articles";
+
+  let side = `<h4>Date</h4>` + RANGES.map(([v, l]) =>
+      `<label class="opt"><input type="radio" name="range" value="${v}" ${af.range === v ? "checked" : ""}> ${l}</label>`).join("");
+  side += `<h4>Type</h4><label class="opt"><input type="checkbox" id="pronly" ${af.pr ? "checked" : ""}> Press releases only</label>`;
+  side += `<h4>Theme ${af.themes.size ? `<button data-clear="themes">Clear</button>` : ""}</h4>
+           <div class="sub-h">Asset class</div>${optList("themes", SECTIONS.map(t => [t.id, t.name, tc[t.id]]), af.themes, true)}
+           <div class="sub-h">Firms</div>${optList("themes", FIRMS.map(t => [t.id, t.name, tc[t.id]]), af.themes, true)}`;
+  side += `<h4>Publication ${af.srcs.size ? `<button data-clear="srcs">Clear</button>` : ""}</h4>` +
+          optList("srcs", srcs.map(s => [s, s, sc[s]]), af.srcs, false);
+
+  let body = "", day = "";
+  for (const a of list) {
+    const d = new Date(a.ts).toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"});
+    if (d !== day) { body += `${day ? "</ul>" : ""}<div class="day">${d}</div><ul class="alist">`; day = d; }
+    const tags = a.th.filter(id => THEMES[id]).map(id => `<button class="theme" style="${cvars(id)}" data-theme="${id}">${esc(THEMES[id].name)}</button>`).join("");
+    body += `<li><div>${link(a)}${a.d ? `<div class="d">${esc(a.d)}</div>` : ""}${meta(a, tags)}</div>${a.im ? img(a, "thumb") : ""}</li>`;
+  }
+  if (day) body += "</ul>";
+
+  return `<div class="arch"><aside class="panel">${side}</aside><div class="panel arch-main">
+    <a class="back" href="#">← Dashboard</a>
+    <div class="arch-title">${esc(title)}</div>
+    <div class="arch-sub">${list.length} article${list.length === 1 ? "" : "s"} · kept for ${DATA.archiveDays} days · newest first</div>
+    ${body || EMPTY}</div></div>`;
+}
+
+// ---------------------------------------------------------------- routing / events
+function view() {
+  const h = location.hash;
+  if (h.startsWith("#all")) return ["archive"];
+  if (h.startsWith("#c/")) { const id = h.slice(3); if (id.startsWith("street") || THEMES[id]) return ["cat", id]; }
+  return ["overview"];
+}
+function render() {
+  const [v, id] = view();
+  const g = new Date(DATA.generated);
+  document.getElementById("date").innerHTML =
+    new Date().toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"}) +
+    ` · <span class="${(Date.now() - g) / 3.6e6 > 8 ? "stale" : ""}">updated ${ago(DATA.generated)} ago</span>`;
+  const active = v === "cat" ? id.split("/")[0] : v === "overview" ? "overview" : "";
+  document.getElementById("cats").innerHTML = CATS.map(([cid, name]) =>
+    `<a class="cat${cid === active ? " on" : ""}" style="${cvars(cid)}" href="${cid === "overview" ? "#" : "#c/" + cid}"><i></i>${esc(name)}</a>`).join("");
+  document.getElementById("chips").style.display = v === "archive" ? "none" : "";
+  document.getElementById("chips").innerHTML = ["All", "WSJ", "NYT", "Bloomberg"]
+    .map(s => `<button class="chip${s === srcFilter ? " on" : ""}" data-s="${s}">${s}</button>`).join("");
+  const btn = document.getElementById("allbtn");
+  btn.textContent = v === "archive" ? "← Dashboard" : `All articles · ${DATA.articles.length}`;
+  btn.setAttribute("href", v === "archive" ? "#" : "#all");
+  document.getElementById("main").innerHTML =
+    v === "archive" ? renderArchive() : v === "cat" ? renderCategory(id) : renderOverview();
+}
+function route() {
+  if (view()[0] === "archive") {
+    const id = location.hash.split("/")[1];
+    af.themes = new Set(id && THEMES[id] ? [id] : []);
+    af.srcs.clear(); af.range = "all"; af.pr = false;
+  }
+  render(); window.scrollTo(0, 0);
+}
+const markSeen = u => { seen.add(u); localStorage.setItem(SEEN_KEY, JSON.stringify([...seen].slice(-3000))); };
+const q = document.getElementById("q");
+q.oninput = () => { text = q.value.trim().toLowerCase(); render(); };
+document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.group) { const s = af[el.dataset.group]; el.checked ? s.add(el.value) : s.delete(el.value); }
+  else if (el.name === "range") af.range = el.value;
+  else if (el.id === "pronly") af.pr = el.checked;
+  else return;
+  render();
+});
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip) { srcFilter = chip.dataset.s; render(); return; }
+  const clr = e.target.closest("[data-clear]");
+  if (clr) { af[clr.dataset.clear].clear(); render(); return; }
+  const th = e.target.closest(".theme");
+  if (th) { af.themes = new Set([th.dataset.theme]); render(); return; }
+  const hero = e.target.closest(".hero-main");
+  if (hero) { markSeen(hero.dataset.u); return; }
+  const a = e.target.closest("a.t"); if (!a) return;
+  markSeen(a.getAttribute("href")); a.classList.add("seen");
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
